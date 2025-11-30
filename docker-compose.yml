@@ -1,0 +1,126 @@
+version: "3.9"
+
+services:
+  # -----------------------------
+  # CARDANO LOCAL NODE
+  # -----------------------------
+  cardano-node:
+    image: ghcr.io/input-output-hk/cardano-node:8.7.3
+    container_name: cardano-node
+    volumes:
+      - ./cardano/config:/config
+      - ./cardano/data:/data
+    command:
+      [
+        "run",
+        "--config", "/config/cardano-node.json",
+        "--topology", "/config/topology.json",
+        "--database-path", "/data/db",
+        "--socket-path", "/data/node.socket",
+        "--host-addr", "0.0.0.0",
+        "--port", "3001"
+      ]
+    ports:
+      - "3001:3001"
+    networks:
+      - appnet
+    restart: always
+
+  # -----------------------------
+  # HYDRA MINI CLUSTER
+  # -----------------------------
+  hydra-node:
+    image: ghcr.io/input-output-hk/hydra-node:0.10.0
+    container_name: hydra-node
+    depends_on:
+      - cardano-node
+    volumes:
+      - ./hydra/config:/config
+      - ./cardano/data/node.socket:/data/node.socket
+    ports:
+      - "4001:4001"
+      - "5001:5001"
+    command:
+      [
+        "--config", "/config/hydra-config.json",
+        "--node-socket", "/data/node.socket"
+      ]
+    networks:
+      - appnet
+    restart: always
+
+  # -----------------------------
+  # API GATEWAY
+  # -----------------------------
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - CARDANO_NODE_SOCKET=/cardano/node.socket
+      - HYDRA_ENDPOINT=http://hydra-node:4001
+    volumes:
+      - ./cardano/data/node.socket:/cardano/node.socket
+    depends_on:
+      - cardano-node
+      - hydra-node
+    networks:
+      - appnet
+    restart: always
+
+  # -----------------------------
+  # AGENT SERVICES
+  # -----------------------------
+  agent-drone:
+    build: ./agents/drone_agent
+    container_name: agent-drone
+    ports:
+      - "8101:8101"
+    environment:
+      - API_GATEWAY_URL=http://api-gateway:8080
+    networks:
+      - appnet
+    restart: always
+
+  agent-dispatcher:
+    build: ./agents/dispatcher_agent
+    container_name: agent-dispatcher
+    ports:
+      - "8102:8102"
+    environment:
+      - API_GATEWAY_URL=http://api-gateway:8080
+    networks:
+      - appnet
+    restart: always
+
+  agent-station:
+    build: ./agents/charging_station_agent
+    container_name: agent-station
+    ports:
+      - "8103:8103"
+    environment:
+      - API_GATEWAY_URL=http://api-gateway:8080
+    networks:
+      - appnet
+    restart: always
+
+  # -----------------------------
+  # FRONTEND
+  # -----------------------------
+  frontend:
+    build: ./frontend/dashboard
+    container_name: frontend
+    ports:
+      - "3000:80"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://api-gateway:8080
+    depends_on:
+      - api-gateway
+    networks:
+      - appnet
+    restart: always
+
+networks:
+  appnet:
+    driver: bridge

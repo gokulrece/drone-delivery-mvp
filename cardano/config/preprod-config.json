@@ -1,0 +1,11 @@
+{
+  "network": "preprod",
+  "protocolMagic": 1,
+  "minFeeA": 44,
+  "minFeeB": 155381,
+  "keyDeposit": 2000000,
+  "poolDeposit": 500000000,
+  "maxTxSize": 16384,
+  "maxBlockBodySize": 65536,
+  "maxBlockHeaderSize": 1100
+}

@@ -1,0 +1,5 @@
+{
+  "type": "PaymentVerificationKeyShelley_ed25519",
+  "description": "Drone wallet verification key",
+  "cborHex": "5820abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd"
+}

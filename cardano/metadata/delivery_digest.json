@@ -1,0 +1,15 @@
+{
+  "721": {
+    "droneDelivery": {
+      "deliveryId": "DELIVERY_001",
+      "droneId": "DRONE_01",
+      "package": {
+        "weight": "1.2kg",
+        "destination": "11.0183, 76.9725"
+      },
+      "status": "Delivered",
+      "timestamp": "2025-01-01T10:20:30Z",
+      "notes": "Successful delivery."
+    }
+  }
+}

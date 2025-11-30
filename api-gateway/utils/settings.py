@@ -1,0 +1,2 @@
+MASUMI_URL = "http://127.0.0.1:7000"
+HYDRA_URL = "http://127.0.0.1:9000"
